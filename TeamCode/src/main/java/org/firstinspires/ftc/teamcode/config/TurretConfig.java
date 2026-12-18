@@ -8,12 +8,12 @@ public class TurretConfig {
 
     // ---- Two aim zones, split on x ----
     public static double splitX = 72;                       // x <= splitX -> zone A, else zone B
-    public static double aX = 54.5, aY = 54.5, aTrimDeg = 6.5, aVel = -5;
+    public static double aX = 54.5, aY = 54.5, aTrimDeg = 0, aVel = -0;
     public static double bX = 54.8809, bY = 90.2935, bTrimDeg = 0, bVel = 0;
 
     // ---- Turret (two CR servos + through-bore encoder read via intake.position()) ----
     public static boolean turretMotorEnabled = true;   // false = old behavior (chassis rotates to aim)
-    public static double shooterOffsetDeg = 180;       // chassis front -> where the turret points at angle 0
+    public static double shooterOffsetDeg = 0;       // chassis front -> where the turret points at angle 0
     public static boolean carryTurretZero = true;      // keep the same zero from auto into teleop
     public static double turretZeroOffsetDeg = 0;      // angle the turret is at when zeroed
 

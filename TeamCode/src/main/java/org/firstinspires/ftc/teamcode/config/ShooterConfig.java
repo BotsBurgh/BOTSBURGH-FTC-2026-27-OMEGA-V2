@@ -16,13 +16,14 @@ public class ShooterConfig {
     public static boolean manualMode = false;        // true = ignore the table, shoot at manualVelocity
     public static double manualVelocity = 1100;
 
+
     // Sorted by distance (in). All three arrays must be the same length. FILL IN with measured data.
     public static double[] tableD = {40, 55, 70, 85, 100, 120};
     public static double[] tableV = {1000, 1060, 1120, 1180, 1240, 1300};   // flywheel ticks/s
     public static double[] tableH = {0.20, 0.25, 0.30, 0.35, 0.40, 0.45};   // hood servo position
 
-    public static double velocityFor(double d) { return lerp(tableD, tableV, d); }
-    public static double hoodFor(double d)     { return lerp(tableD, tableH, d); }
+    public static double velocityFor(double d) { return ShotTable.velocityFor(d); }
+    public static double hoodFor(double d)     { return ShotTable.hoodFor(d); }
 
     /** Idle target, given the speed the shooter would use when shooting. */
     public static double idleVelocityFor(double shootVelocity) {

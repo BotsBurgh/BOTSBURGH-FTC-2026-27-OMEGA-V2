@@ -72,6 +72,21 @@ public class ShotCalculator {
         sol.valid = distance >= minDist && distance <= maxDist;
         return sol;
     }
+    public static boolean hoodCompEnabled = true;
+    public static double hoodCompGain = 1.0;        // hood units removed per 100% speed loss
+    public static double hoodCompDeadband = 0.01;   // ignore drops under 1%
+    public static double hoodCompMaxLoss = 0.15;    // cap at 15% loss (stops spin-up from slamming the hood)
+
+    /** Lower the hood in proportion to how far the flywheel has sagged below target. */
+    public static double compensateHood(double hood, double actualVel, double targetVel, boolean feeding) {
+        if (!hoodCompEnabled || !feeding || targetVel < 1) return hood;
+
+        double loss = 1.0 - actualVel / targetVel;   // 0 = on target, 0.1 = 10% slow
+        if (loss < hoodCompDeadband) return hood;    // on target or above: no change
+        loss = Math.min(loss, hoodCompMaxLoss);
+
+        return Math.max(0.0, Math.min(1.0, hood - hoodCompGain * loss));
+    }
 
     // ---------------- Inputs you can change ----------------
 

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -16,56 +17,75 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.pedropathing.paths.interpolator.Interpolator;
 
-import org.firstinspires.ftc.teamcode.commands.RobotCommands;
-import org.firstinspires.ftc.teamcode.config.PoseStorage;
-import org.firstinspires.ftc.teamcode.subsystems.intake.intakeServos;
-
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.intake.intakeServos;
+import org.firstinspires.ftc.teamcode.subsystems.vision.HiveDetector;
 
-@Autonomous(name = "Sol2.5Tip", group = "Autonomous", preselectTeleOp = "TeleMAIN")
+@Autonomous(name = "AutoPath", group = "Autonomous")
 public class SolTwoHalfTip extends LinearOpMode {
 
     private Follower follower;
     private Robot robot;
     private intakeServos intakeServos;
-    private static final long FEED_MS = 1000;
+    private static final long FEED_MS = 1250;
+    private HiveDetector hive;
 
+    private String side;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(53.9, 6.6, 270);
-    private final Pose shoot1 = poseFactory.of(58.1853, 9.2297, 90);
-    private final Pose garden = poseFactory.of(8.4, 4, 180);
-    private final Pose gardenSegment1Start = poseFactory.of(7.1934, 8.3771, 180);
-    private final Pose gardenSegment1End = poseFactory.of(7.1934, 8.3771, 180);
-    private final Pose gardenSegment2Start = poseFactory.of(7.1934, 8.3771, 180);
-    private final Pose gardenSegment2End = poseFactory.of(7.1934, 8.3771, 180);
-    private final Pose rotateStart = poseFactory.of(5, 6, 180);
-    private final Pose rotate = poseFactory.of(17, 21, 270);
-    private final Pose shoot2 = poseFactory.of(55, 120, -270);
-    private final Pose shoot2Control1 = poseFactory.of(17.2055, 112.4307, 0);
-    private final Pose shoot2Segment2Start = poseFactory.of(57.2738, 124.9279, -152.4153);
-    private final Pose shoot2Segment2End = poseFactory.of(57.2738, 124.9279, 90);
-    private final Pose anglePart1Start = poseFactory.of(55, 122, 90);
-    private final Pose anglePart1 = poseFactory.of(47.9862, 112.1802, 90);
-    private final Pose flower = poseFactory.of(46, 123, 90);
-    private final Pose slideStart = poseFactory.of(36, 121.5, 90);
-    private final Pose slide = poseFactory.of(57, 121.5, 90);
+    private final Pose start = poseFactory.of(32.0966, 8.7635, 180);
+    private final Pose garden = poseFactory.of(7.0931, 8.8078, 180);
+    private final Pose shoot2 = poseFactory.of(46.3069, 111.3498, 90);
+    private final Pose shoot2Control1 = poseFactory.of(26.8999, 96.1343, 0);
+    private final Pose shoot2Segment1Heading = poseFactory.of(46.3069, 111.3498, 180);
+    private final Pose shoot2Segment3Start = poseFactory.of(46.3069, 111.3498, 53.0513);
+    private final Pose shoot2Segment3End = poseFactory.of(46.3069, 111.3498, 90);
+    private final Pose flower1 = poseFactory.of(46.3772, 123.2563, 89.662);
+    private final Pose goToFlower2 = poseFactory.of(24.6346, 45.9632, -180);
+    private final Pose goToFlower2Control1 = poseFactory.of(20.7265, 106.9226, 0);
+    private final Pose goToFlower2Control2 = poseFactory.of(40.8616, 34.7964, 0);
+    private final Pose goToFlower2Segment1Heading = poseFactory.of(24.6346, 45.9632, 90);
+    private final Pose goToFlower2Segment3Start = poseFactory.of(24.6346, 45.9632, -106.8743);
+    private final Pose goToFlower2Segment3End = poseFactory.of(24.6346, 45.9632, 180);
+    private final Pose flower2Start = poseFactory.of(24.6346, 45.9632, 180);
+    private final Pose flower2 = poseFactory.of(19.5546, 46.2564, 180);
+    private final Pose slide1 = poseFactory.of(19.653, 52.4339, 180);
+    private final Pose shoot3 = poseFactory.of(19.653, 19.0597, 180);
+    private final Pose park = poseFactory.of(15.4534, 95.7916, 93.1328);
+    private final Pose parkSegment1Heading = poseFactory.of(15.4534, 95.7916, 180);
+    public Path garden() {
+        return Paths.line(start, garden).linear(start, garden);
+    }
 
-    private final Pose park = poseFactory.of(15, 113, -35.5774);
-    private final Pose parkControl1 = poseFactory.of(39.4611, 99.3069, 0);
+    public Path shoot2() {
+        return Paths.curve(garden, shoot2Control1, shoot2).heading(Interpolator.piecewise().until(0.1813, Interpolator.constant(shoot2Segment1Heading)).until(0.9244, Interpolator.tangent).until(1, Interpolator.linear(shoot2Segment3Start, shoot2Segment3End)));
+    }
 
+    public Path flower1() {
+        return Paths.line(shoot2, flower1).tangent();
+    }
 
-    private final Pose angleFlower2 = poseFactory.of(24.676, 46.4382, -94.7618);
-    private final Pose angleFlower2Control1 = poseFactory.of(31.3232, 126.2356, 0);
-    private final Pose flower2 = poseFactory.of(14.8, 46.074, 180);
-    private final Pose shoot3 = poseFactory.of(25.7687, 124.3816, 128);
-    private final Pose shoot3Control1 = poseFactory.of(17.2321, 111.7039, 0);
-    private final Pose shoot3Segment2Start = poseFactory.of(25.7687, 124.3816, 73.7789);
-    private final Pose shoot3Segment2End = poseFactory.of(25.7687, 124.3816, 128);
-    private final Pose point11Start = poseFactory.of(25.7687, 124.3816, 270);
-    private final Pose point11 = poseFactory.of(18, 122, 270);
+    public Path goToFlower2() {
+        return Paths.curve(flower1, goToFlower2Control1, goToFlower2Control2, goToFlower2).heading(Interpolator.piecewise().until(0.059, Interpolator.constant(goToFlower2Segment1Heading)).until(0.9075, Interpolator.tangent).until(1, Interpolator.linear(goToFlower2Segment3Start, goToFlower2Segment3End)));
+    }
 
+    public Path flower2() {
+        return Paths.line(flower2Start, flower2).linear(flower2Start, flower2);
+    }
+
+    public Path slide1() {
+        return Paths.line(flower2, slide1).constant(slide1);
+    }
+
+    public Path shoot3() {
+        return Paths.line(slide1, shoot3).constant(shoot3);
+    }
+
+    public Path park() {
+        return Paths.line(shoot3, park).heading(Interpolator.piecewise().until(0.0713, Interpolator.constant(parkSegment1Heading)).until(1, Interpolator.tangent));
+    }
     private Command shootVolley(double trim) {
         return sequential(
                 instant(() -> robot.shooter.setTrim(trim)),
@@ -75,7 +95,7 @@ public class SolTwoHalfTip extends LinearOpMode {
         );
     }
 
-    private Command intakee() {
+    private Command intake() {
         return sequential(
                 robot.commands.intake(),   // waits for aim + flywheel at speed, then transfer on
                 waitMs(250),
@@ -86,131 +106,39 @@ public class SolTwoHalfTip extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                instant(()-> RobotCommands.SHOOT_TIMEOUT_S = 0.5),
-                shootVolley(-9),
-                robot.commands.intake(),
-                instant(()-> intakeServos.setNectarBlockerAuto()),
+                shootVolley(0),
                 follow(follower, garden()),
-                follow(follower, rotate()),
                 follow(follower, shoot2()),
-                shootVolley(-12),
-
-
-                robot.commands.intake(),
-                follow(follower, anglePart1()),
-                instant(() -> robot.toggleFlowerArm()),
-                follow(follower, flower()),
-                waitMs(1200),
-                follow(follower, slide()),
-
-                shootVolley(-6),
-                robot.commands.stopIntake(),
-
-                follow(follower, angleFlower2()),
-//                instant(() -> robot.toggleFlowerArm()),
-//                waitMs(250),
-                robot.commands.intake(),
-
-                follow(follower,flower2()),
-                waitMs(750),
-                follow(follower,flower2BACK()),
-                instant(() -> robot.toggleFlowerArm()),
-                instant(()-> robot.toggleNectarBlocker()),
-                follow(follower,shoot3()),
-                shootVolley(4),
-
-                follow(follower, path11()),
-                instant(()->intakeServos.toggleNectarBlocker())
-//                instant(() -> robot.toggleFlowerArm()),
-
+                follow(follower, flower1()),
+                follow(follower, goToFlower2()),
+                follow(follower, flower2()),
+                follow(follower, slide1()),
+                follow(follower, shoot3()),
+                follow(follower, park())
         );
     }
 
     @Override
     public void runOpMode() {
         Scheduler.reset();
-        robot = new Robot(hardwareMap, start);   // was never created
-        follower = robot.follower;
-        intakeServos = new intakeServos(hardwareMap);// use Robot's follower, not a second one
+        follower = Constants.create(hardwareMap);
+        follower.setPose(start);
+        follower.update();
 
         waitForStart();
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
-            robot.update();          // runs follower, aim, turret, shooter, light
-            Scheduler.execute();     // after robot.update()
+            follower.update();
+            Scheduler.execute();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
-            telemetry.addData("pose", PoseStorage.pose);
 
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
-                telemetry.addData("pose", PoseStorage.pose);
-
-
-            }
-            Pose p = robot.getPose();
-            if (opModeIsActive() && Math.hypot(p.x(), p.y()) > 1) {
-                PoseStorage.pose = p;
-            }
             telemetry.update();
         }
-//        PoseStorage.save(robot.getPose());
-//        PoseStorage.flush();
-        robot.stop();
-
-
-    }
-
-    public Path shoot1() {
-        return Paths.line(start, shoot1).linear(start, shoot1);
-    }
-
-    public Path garden() {
-        return Paths.line(shoot1, garden).heading(Interpolator.piecewise().until(0.2955, Interpolator.linear(gardenSegment1Start, gardenSegment1End)).until(1, Interpolator.linear(gardenSegment2Start, gardenSegment2End)));
-    }
-
-    public Path rotate() {
-        return Paths.line(rotateStart, rotate).linear(rotateStart, rotate);
-    }
-
-    public Path shoot2() {
-        return Paths.curve(rotate, shoot2Control1, shoot2).heading(Interpolator.piecewise().until(0.9383, Interpolator.tangent.reverse()).until(1, Interpolator.linear(shoot2Segment2Start, shoot2Segment2End)));
-    }
-
-    public Path anglePart1() {
-        return Paths.line(anglePart1Start, anglePart1).linear(anglePart1Start, anglePart1);
-    }
-
-    public Path flower() {
-        return Paths.line(anglePart1, flower).tangent();
-    }
-    public Path slide() {
-        return Paths.line(slideStart, slide).linear(slideStart, slide);
-    }
-    public Path angleFlower2() {
-        return Paths.curve(slide, angleFlower2Control1, angleFlower2).tangent();
-    }
-
-    public Path flower2() {
-        return Paths.line(angleFlower2, flower2).constant(flower2);
-    }
-    public Path flower2BACK() {
-        return Paths.line(flower2, angleFlower2).constant(flower2);
     }
 
 
-    public Path shoot3() {
-        return Paths.curve(angleFlower2, shoot3Control1, shoot3).heading(Interpolator.piecewise().until(0.9091, Interpolator.tangent).until(1, Interpolator.linear(shoot3Segment2Start, shoot3Segment2End)));
-    }
-
-    public Path path11() {
-        return Paths.line(point11Start, point11).linear(point11Start, point11);
-    }
 }
-
-
-
