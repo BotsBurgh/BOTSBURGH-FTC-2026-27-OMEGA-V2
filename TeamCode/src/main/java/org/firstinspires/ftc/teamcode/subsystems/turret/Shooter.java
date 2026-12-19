@@ -4,7 +4,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import org.firstinspires.ftc.teamcode.config.ShooterConfig;
 
 public class Shooter {
@@ -18,10 +20,17 @@ public class Shooter {
     private double appliedP = Double.NaN, appliedI, appliedD, appliedF;
     private long inBandSinceNs = 0;
 
+    private final VoltageSensor battery;       // set in the constructor, see below
+    private double voltage = 12.0;
+    private long lastVoltageNs = 0;
+    private double lastKf = -1;
+
+
     public Shooter(HardwareMap hw) {
         motor = hw.get(DcMotorEx.class, "shooter");
         motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        battery = hw.voltageSensor.iterator().next();
         applyPidf();
     }
 
@@ -69,14 +78,45 @@ public class Shooter {
     }
 
     private void applyPidf() {
+        // Read the battery 4x per second, not every loop
+        long now = System.nanoTime();
+        if (now - lastVoltageNs > 250_000_000L) {
+            lastVoltageNs = now;
+            voltage = battery.getVoltage();
+        }
+        // Scale kF by how far the battery is from the voltage you tuned at
+        double kf = ShooterConfig.kF;
+        if (ShooterConfig.voltageComp) {
+            kf *= ShooterConfig.nominalVoltage / Math.max(voltage, 9.0);
+        }
+        // Only write to the hub when something changed
         if (ShooterConfig.kP != appliedP || ShooterConfig.kI != appliedI
-                || ShooterConfig.kD != appliedD || ShooterConfig.kF != appliedF) {
+                || ShooterConfig.kD != appliedD || Math.abs(kf - appliedF) > 0.05) {
             appliedP = ShooterConfig.kP; appliedI = ShooterConfig.kI;
-            appliedD = ShooterConfig.kD; appliedF = ShooterConfig.kF;
+            appliedD = ShooterConfig.kD; appliedF = kf;
             motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
                     new PIDFCoefficients(appliedP, appliedI, appliedD, appliedF));
         }
     }
+    private void updateVoltageComp() {
+        long now = System.nanoTime();
+        if (now - lastVoltageNs < 250_000_000L) return;   // read the battery 4x/sec, not every loop
+        lastVoltageNs = now;
+
+        voltage = battery.getVoltage();
+
+        double kf = ShooterConfig.kF;
+        if (ShooterConfig.voltageComp) {
+            kf = ShooterConfig.kF * ShooterConfig.nominalVoltage / Math.max(voltage, 9.0);
+        }
+
+        if (Math.abs(kf - lastKf) > 0.05) {               // only write to the hub when it changed
+            motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                    new PIDFCoefficients(ShooterConfig.kP, ShooterConfig.kI, ShooterConfig.kD, kf));
+            lastKf = kf;
+        }
+    }
+
 
     // ---------------- Status ----------------
 

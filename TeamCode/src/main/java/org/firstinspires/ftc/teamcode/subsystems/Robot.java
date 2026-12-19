@@ -42,7 +42,7 @@ public class Robot {
     private final AimController aim = new AimController();
     private final List<LynxModule> hubs;
     private final Pose startPose;
-
+    private boolean runAll = false;
     // ---------------- State ----------------
     private ShotSolution sol;
     private long turretAimedSinceNs = 0;
@@ -267,13 +267,26 @@ public class Robot {
         else if (dir < 0) transfer.transfer0reverse();
         else transfer.stop0();
     }
-
-    /** Transfer motor 1 only (the feed motor). */
-    public void setTransfer1(int dir) {
-        if (dir > 0) transfer.transfer1forward();
-        else if (dir < 0) transfer.transfer1reverse();
-        else transfer.stop1();
+    public void explode(boolean on) {
+        runAll = on;
+        if (on) {
+            setIntake(1);
+            setTransfer(1);              // both transfer motors
+            setShooter(true);
+            setAiming(on);
+            updateTargets(true,Integer.MAX_VALUE);
+            if (!servos.isStopperOpen()) servos.toggleStopper();
+        } else {
+            setIntake(0);
+            setTransfer(0);
+            setShooter(false);
+            if (servos.isStopperOpen()) servos.toggleStopper();
+        }
     }
+
+    private void updateTargets(boolean b, int i) {
+    }
+
 
     // ====================================================
     // Servos

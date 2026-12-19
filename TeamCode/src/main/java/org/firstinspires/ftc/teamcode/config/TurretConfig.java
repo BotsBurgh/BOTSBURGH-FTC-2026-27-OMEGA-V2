@@ -19,7 +19,7 @@ public class TurretConfig {
 
     // ticks -> degrees:  deg = ticks / encoderTicksPerRev * 360 / encoderRevsPerTurretRev
     public static double encoderTicksPerRev = 8192;    // through bore
-    public static double encoderRevsPerTurretRev = 155.0 / 40.0;   // FILL IN
+    public static double encoderRevsPerTurretRev = 1;   // FILL IN
     public static boolean invertEncoder = false;       // flip if the angle goes the wrong way
     public static boolean invertServos = false;        // flip if it runs away from the target
     public static boolean servo2Inverted = true;       // the two servos face each other

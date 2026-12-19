@@ -23,8 +23,8 @@ public class TeleopMain extends OpMode {
     private static final double MECHANISM_TRIGGER = 0.1;
     private static final double DEADBAND = 0.02;
     private static final double AIM_TRIM_STEP_DEG = 0.5;
-    private static final double SHOOT_TIMEOUT_S = 0.8;
-    private static final long TELEMETRY_PERIOD_NS = 100_000_000L;   // 10 Hz
+    private static final double SHOOT_TIMEOUT_S = 1.5;
+    private static final long TELEMETRY_PERIOD_NS = 250_000_000L;   // 10 Hz
 
     private Robot robot;
     private RobotCommands commands;
@@ -49,10 +49,9 @@ public class TeleopMain extends OpMode {
     public void init() {
         Scheduler.reset();
 
-        // Use the pose auto saved, once. Otherwise fall back to the default start.
-        carriedPose = PoseStorage.hasPose && PoseStorage.pose != null;
-        startPose = carriedPose ? PoseStorage.pose : RESET_POSE_B;
-        PoseStorage.hasPose = false;
+        Pose saved = PoseStorage.consume();
+        carriedPose = saved != null;
+        startPose = carriedPose ? saved : RESET_POSE_B;
 
         robot = new Robot(hardwareMap, startPose);
         commands = robot.commands;
@@ -136,7 +135,6 @@ public class TeleopMain extends OpMode {
             robot.setTransfer(feedDir);                       // both motors
         } else {
             robot.setTransfer0(intakeDir > 0 ? 1 : 0);        // transfer 0 runs with the intake
-            robot.setTransfer1(0);
         }
     }
 
@@ -247,6 +245,8 @@ public class TeleopMain extends OpMode {
         telemetry.addData("Shooter target / actual", "%.0f / %.0f",
                 robot.shooter.getTargetVel(), robot.shooter.getShooterVel());
         addPose("Pose", p);
+
+        telemetry.addData("ticsk",robot.intake.position());
         telemetry.update();
     }
 
