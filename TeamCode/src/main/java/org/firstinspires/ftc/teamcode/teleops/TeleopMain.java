@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.config.TeleopConfig;
 import org.firstinspires.ftc.teamcode.config.TurretConfig;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
 
-@TeleOp(name = "TeleMAIN", group = "Drive")
+@TeleOp(name = "TeleMAIN", group = "comp")
 public class TeleopMain extends OpMode {
 
     public static final Pose RESET_POSE_A = new Pose(12, 130, Math.toRadians(180));
@@ -41,9 +41,12 @@ public class TeleopMain extends OpMode {
     private long lastNectarNs = 0;
     private long lastTelemetryNs = 0;
 
-    // ====================================================
+    private boolean alwaysTrack = true;
+
+    public void toggleAlwaysTrack() { alwaysTrack = !alwaysTrack; }
+    public boolean isAlwaysTracking() { return alwaysTrack; }
+
     // Lifecycle
-    // ====================================================
 
     @Override
     public void init() {
@@ -140,22 +143,13 @@ public class TeleopMain extends OpMode {
 
     private void handleServos() {
         if (gamepad1.a && !lastA) robot.toggleStopper();
-        if (gamepad1.b && !lastB) robot.toggleNectarBlocker();
         if (gamepad1.x && !lastX) {
             robot.toggleFlowerArm();
-            robot.servos.setNectarBlockerAuto();
         }
         lastA = gamepad1.a;
         lastB = gamepad1.b;
         lastX = gamepad1.x;
 
-        // Operator: hold dpad down/up to nudge the nectar blocker
-        long now = System.nanoTime();
-        double dt = lastNectarNs == 0 ? 0 : Math.min((now - lastNectarNs) / 1e9, 0.1);
-        lastNectarNs = now;
-
-        if (gamepad2.dpad_down) robot.nudgeNectarBlocker(TeleopConfig.nectarRatePerSec * dt);
-        else if (gamepad2.dpad_up) robot.nudgeNectarBlocker(-TeleopConfig.nectarRatePerSec * dt);
     }
 
     private void handleShooting() {

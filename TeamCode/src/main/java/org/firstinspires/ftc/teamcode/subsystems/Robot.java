@@ -49,6 +49,11 @@ public class Robot {
     private double headingOffset = 0;
     private long reinitUntilNs = 0;
 
+    private boolean alwaysTrack = false;
+
+    public void toggleAlwaysTrack() { alwaysTrack = !alwaysTrack; }
+    public boolean isAlwaysTracking() { return alwaysTrack; }
+
     public Robot(HardwareMap hardwareMap, Pose startPose) {
         this.startPose = startPose;
 
@@ -110,9 +115,9 @@ public class Robot {
         sol = calc.solve(follower.pose(), vx, vy);
 
         // "Active" = we want aiming, shooter and hood to be doing something right now
-        boolean active = aim.isAiming() || shooter.isEnabled() || ShooterConfig.idleSameAsShoot;
-
-        shooter.setTarget(sol.flywheel);
+        boolean active = aim.isAiming() || shooter.isEnabled()
+                || ShooterConfig.idleSameAsShoot || alwaysTrack;
+        shooter.setTarget(runAll ? ShooterConfig.MAX_VELOCITY : sol.flywheel);
         aim.setError(sol.aimErrorRad);
 
         if (active) {
@@ -267,21 +272,14 @@ public class Robot {
         else if (dir < 0) transfer.transfer0reverse();
         else transfer.stop0();
     }
+    /** Test mode: runs every mechanism at full speed while on. */
     public void explode(boolean on) {
         runAll = on;
-        if (on) {
-            setIntake(1);
-            setTransfer(1);              // both transfer motors
-            setShooter(true);
-            setAiming(on);
-            updateTargets(true,Integer.MAX_VALUE);
-            if (!servos.isStopperOpen()) servos.toggleStopper();
-        } else {
-            setIntake(0);
-            setTransfer(0);
-            setShooter(false);
-            if (servos.isStopperOpen()) servos.toggleStopper();
-        }
+        setIntake(on ? 1 : 0);
+        setTransfer(on ? 1 : 0);
+        setShooter(on);
+        setAiming(on);
+        if (on != servos.isStopperOpen()) servos.toggleStopper();   // open when on, closed when off
     }
 
     private void updateTargets(boolean b, int i) {

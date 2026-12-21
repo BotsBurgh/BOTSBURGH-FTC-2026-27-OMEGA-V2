@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.autos;
 
 import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
-
+import static com.pedropathing.ivy.commands.Commands.instant;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -11,6 +11,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -32,42 +33,93 @@ public class Sol3Tip extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(32.0909, 7.6636, 90);
-    private final Pose goToFlower1 = poseFactory.of(25.775, 47.923, 180);
-    private final Pose goToFlower1Control1 = poseFactory.of(58.133, 27.715, 0);
-    private final Pose goToFlower1Segment1Heading = poseFactory.of(25.775, 47.923, 90);
-    private final Pose goToFlower1Segment3Start = poseFactory.of(25.775, 47.923, 146.0793);
-    private final Pose goToFlower1Segment3End = poseFactory.of(25.775, 47.923, 180);
-    private final Pose flower1 = poseFactory.of(15.7167, 47.285, 180);
-    private final Pose shoot2 = poseFactory.of(47.4509, 120.1785, 90);
-    private final Pose shoot2Control1 = poseFactory.of(47.7505, 44.1626, 0);
-    private final Pose shoot2Control2 = poseFactory.of(32.4256, 128.0537, 0);
-    private final Pose shoot2Control3 = poseFactory.of(29.1127, 106.33, 0);
-    private final Pose shoot2Segment1Heading = poseFactory.of(47.4509, 120.1785, 180);
-    private final Pose shoot2Segment3Start = poseFactory.of(47.4509, 120.1785, 30.4152);
-    private final Pose shoot2Segment3End = poseFactory.of(47.4509, 120.1785, 90);
-    private final Pose flower3 = poseFactory.of(47.5106, 124.4162, 89.1936);
-    private final Pose slide1 = poseFactory.of(53.9203, 124.5728, 90);
-    private final Pose alliancePickUp = poseFactory.of(32.5195, 70.196, -180);
-    private final Pose alliancePickUpControl1 = poseFactory.of(41.9576, 128.8429, 0);
-    private final Pose alliancePickUpSegment1Heading = poseFactory.of(32.5195, 70.196, 90);
-    private final Pose alliancePickUpSegment3Start = poseFactory.of(32.5195, 70.196, -99.7451);
-    private final Pose alliancePickUpSegment3End = poseFactory.of(32.5195, 70.196, 180);
-    private final Pose intakeAlliance = poseFactory.of(8.4568, 70.4176, 179.4724);
-    private final Pose goToGarden = poseFactory.of(23.317, 11.1211, -180);
-    private final Pose goToGardenControl1 = poseFactory.of(59.4906, 37.449, 0);
-    private final Pose goToGardenSegment1Heading = poseFactory.of(23.317, 11.1211, 180);
-    private final Pose goToGardenSegment3Start = poseFactory.of(23.317, 11.1211, -135.3503);
-    private final Pose goToGardenSegment3End = poseFactory.of(23.317, 11.1211, 180);
-    private final Pose garden = poseFactory.of(8.0326, 7.5425, 180);
-    private final Pose gardenControl1 = poseFactory.of(21.7523, 7.6386, 0);
-    private final Pose gardenSegment1Target = poseFactory.of(0, 0, 0);
-    private final Pose gardenSegment2Heading = poseFactory.of(8.0326, 7.5425, 180);
-    private final Pose shoot4 = poseFactory.of(28.346, 8.0753, -178.4975);
+    private final Pose start = poseFactory.of(6.2744, 11.315, 270);
+    private final Pose garden = poseFactory.of(6.2744, 8.0838, 270);
+    private final Pose shoot2 = poseFactory.of(32.0163, 124.0524, 0);
+    private final Pose shoot2Control1 = poseFactory.of(28.0178, 13.7039, 0);
+    private final Pose shoot2Control2 = poseFactory.of(40.2443, 79.1386, 0);
+    private final Pose shoot2Segment1Heading = poseFactory.of(32.0163, 124.0524, 270);
+    private final Pose shoot2Segment2Start = poseFactory.of(32.0163, 124.0524, 270);
+    private final Pose shoot2Segment2End = poseFactory.of(32.0163, 124.0524, 90);
+    private final Pose shoot2Segment3Heading = poseFactory.of(32.0163, 124.0524, 90);
+    private final Pose shoot2Segment4Start = poseFactory.of(32.0163, 124.0524, 90);
+    private final Pose shoot2Segment4End = poseFactory.of(32.0163, 124.0524, 0);
+    private final Pose flower1Start = poseFactory.of(32.0163, 124.0524, 0);
+    private final Pose flower1 = poseFactory.of(46.6723, 124.5758, 90);
+    private final Pose flower1Control1 = poseFactory.of(44.1807, 116.8156, 0);
+    private final Pose alliance = poseFactory.of(8.1131, 85.3187, -90);
+    private final Pose allianceSegment1Heading = poseFactory.of(8.1131, 85.3187, 90);
+    private final Pose allianceSegment2Start = poseFactory.of(8.1131, 85.3187, 90);
+    private final Pose allianceSegment2End = poseFactory.of(8.1131, 85.3187, 270);
+    private final Pose allianceSegment3Heading = poseFactory.of(8.1131, 85.3187, 270);
+    private final Pose allianceintake = poseFactory.of(6.7173, 78.1652, 270);
+    private final Pose shoot3 = poseFactory.of(31.6674, 7.5025, -180);
+    private final Pose shoot3Control1 = poseFactory.of(39.8161, 123.8851, 0);
+    private final Pose shoot3Segment1Heading = poseFactory.of(31.6674, 7.5025, -90);
+    private final Pose shoot3Segment2Start = poseFactory.of(31.6674, 7.5025, -90);
+    private final Pose shoot3Segment2End = poseFactory.of(31.6674, 7.5025, 180);
+    private final Pose angleflower2 = poseFactory.of(17.8838, 46.5851, 180);
+    private final Pose flower2 = poseFactory.of(14.7432, 46.5851, 180);
+    private final Pose shoot4 = poseFactory.of(25.2118, 10.2941, 90);
+    private final Pose shoot4Segment1Heading = poseFactory.of(25.2118, 10.2941, 180);
+    private final Pose shoot4Segment2Start = poseFactory.of(25.2118, 10.2941, 180);
+    private final Pose shoot4Segment2End = poseFactory.of(25.2118, 10.2941, 90);
+    private final Pose pushpark = poseFactory.of(7.7642, 91.4254, 90);
+    private final Pose pushparkControl1 = poseFactory.of(15.2815, 41.3968, 0);
+    private final Pose pushparkSegment2Start = poseFactory.of(7.7642, 91.4254, 99.5965);
+    private final Pose pushparkSegment2End = poseFactory.of(7.7642, 91.4254, 90);
+
+    public Path garden() {
+        return Paths.line(start, garden).linear(start, garden);
+    }
+
+    public Path shoot2() {
+        return Paths.curve(garden, shoot2Control1, shoot2Control2, shoot2).heading(Interpolator.piecewise().until(0.0812, Interpolator.constant(shoot2Segment1Heading)).until(0.3052, Interpolator.linear(shoot2Segment2Start, shoot2Segment2End)).until(0.943, Interpolator.constant(shoot2Segment3Heading)).until(1, Interpolator.linear(shoot2Segment4Start, shoot2Segment4End)));
+    }
+
+    public Path flower1() {
+        return Paths.curve(flower1Start, flower1Control1, flower1).linear(flower1Start, flower1);
+    }
+
+    public Path alliance() {
+        return Paths.line(flower1, alliance).heading(Interpolator.piecewise().until(0.1071, Interpolator.constant(allianceSegment1Heading)).until(0.3539, Interpolator.linear(allianceSegment2Start, allianceSegment2End)).until(1, Interpolator.constant(allianceSegment3Heading)));
+    }
+
+    public Path allianceintake() {
+        return Paths.line(alliance, allianceintake).constant(allianceintake);
+    }
+
+    public Path shoot3() {
+        return Paths.curve(allianceintake, shoot3Control1, shoot3).heading(Interpolator.piecewise().until(0.3214, Interpolator.constant(shoot3Segment1Heading)).until(1, Interpolator.linear(shoot3Segment2Start, shoot3Segment2End)));
+    }
+
+    public Path angleflower2() {
+        return Paths.line(shoot3, angleflower2).constant(angleflower2);
+    }
+
+    public Path flower2() {
+        return Paths.line(angleflower2, flower2).tangent();
+    }
+
+    public Path shoot4() {
+        return Paths.line(flower2, shoot4).heading(Interpolator.piecewise().until(0.2403, Interpolator.constant(shoot4Segment1Heading)).until(1, Interpolator.linear(shoot4Segment2Start, shoot4Segment2End)));
+    }
+
+    public Path pushpark() {
+        return Paths.curve(shoot4, pushparkControl1, pushpark).heading(Interpolator.piecewise().until(0.8019, Interpolator.tangent).until(1, Interpolator.linear(pushparkSegment2Start, pushparkSegment2End)));
+    }
 
     private Command shootVolley(double trim) {
         return sequential(
                 instant(() -> robot.shooter.setTrim(trim)),
+                robot.commands.shoot(),
+                waitMs(FEED_MS),
+                robot.commands.stopShoot()
+        );
+    }
+    private Command shootVolley() {
+        return sequential(
+                instant(() -> robot.shooter.setTrim(0)),
                 robot.commands.shoot(),
                 waitMs(FEED_MS),
                 robot.commands.stopShoot()
@@ -80,38 +132,56 @@ public class Sol3Tip extends LinearOpMode {
 
         );
     }
+
     private Command stopIntake() {
         return sequential(
                 robot.commands.stopIntake()
         );
     }
+//    public static Command setMaxPower(Follower f, double power) {
+//        return instant(() -> f.setMaxPower(power));
+//    }
+//
+//    /** Follow a path at reduced speed, then go back to full speed. */
+//    public static Command slowFollow(Follower f, Path path, double maxPower) {
+//        return sequential(
+//                setMaxPower(f, maxPower),
+//                follow(f, path),
+//                setMaxPower(f, 1.0)
+//        );
+//    }
+//
+//    /** Same, with the default of 40% power. */
+//    public static Command slowFollow(Follower f, Path path) {
+//        return slowFollow(f, path, 0.4);
+//    }
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                shootVolley(0),
-                instant(() -> robot.toggleFlowerArm()),
-                follow(follower, goToFlower1()),
-                intake(),
-                follow(follower, flower1()),
-                stopIntake(),
-                follow(follower, shoot2()),
-                shootVolley(0),
-                intake(),
-                follow(follower, flower3()),
-                follow(follower, slide1()),
-                stopIntake(),
-                shootVolley(0),
-                follow(follower, alliancePickUp()),
-                intake(),
-                follow(follower, intakeAlliance()),
-                stopIntake(),
-                follow(follower, goToGarden()),
-                shootVolley(0),
+                shootVolley(),
                 intake(),
                 follow(follower, garden()),
+                stopIntake(),
+                follow(follower, shoot2()),
+                shootVolley(),
+                instant(() -> robot.toggleFlowerArm()),
+                intake(),
+                follow(follower, flower1()),
+                shootVolley(),
+                stopIntake(),
+                parallel(follow(follower, alliance()),intake(), instant(() -> robot.toggleFlowerArm())),
+                follow(follower, allianceintake()),
+                stopIntake(),
+                follow(follower, shoot3()),
+                shootVolley(),
+                parallel(follow(follower, angleflower2()),intake(), instant(() -> robot.toggleFlowerArm())),
+                follow(follower, flower2()),
                 follow(follower, shoot4()),
-                stopIntake()
+                stopIntake(),
+                shootVolley(),
+                instant(() -> robot.toggleFlowerArm()),
+                follow(follower, pushpark())
         );
     }
 
@@ -155,43 +225,4 @@ public class Sol3Tip extends LinearOpMode {
         }
     }
 
-    public Path goToFlower1() {
-        return Paths.curve(start, goToFlower1Control1, goToFlower1).heading(Interpolator.piecewise().until(0.1824, Interpolator.constant(goToFlower1Segment1Heading)).until(0.9432, Interpolator.tangent).until(1, Interpolator.linear(goToFlower1Segment3Start, goToFlower1Segment3End)));
-    }
-
-    public Path flower1() {
-        return Paths.line(goToFlower1, flower1).constant(flower1);
-    }
-
-    public Path shoot2() {
-        return Paths.curve(flower1, shoot2Control1, shoot2Control2, shoot2Control3, shoot2).heading(Interpolator.piecewise().until(0.1122, Interpolator.constant(shoot2Segment1Heading)).until(0.9104, Interpolator.tangent).until(1, Interpolator.linear(shoot2Segment3Start, shoot2Segment3End)));
-    }
-
-    public Path flower3() {
-        return Paths.line(shoot2, flower3).tangent();
-    }
-
-    public Path slide1() {
-        return Paths.line(flower3, slide1).constant(slide1);
-    }
-
-    public Path alliancePickUp() {
-        return Paths.curve(slide1, alliancePickUpControl1, alliancePickUp).heading(Interpolator.piecewise().until(0.0796, Interpolator.constant(alliancePickUpSegment1Heading)).until(0.9108, Interpolator.tangent).until(1, Interpolator.linear(alliancePickUpSegment3Start, alliancePickUpSegment3End)));
-    }
-
-    public Path intakeAlliance() {
-        return Paths.line(alliancePickUp, intakeAlliance).tangent();
-    }
-
-    public Path goToGarden() {
-        return Paths.curve(intakeAlliance, goToGardenControl1, goToGarden).heading(Interpolator.piecewise().until(0.0559, Interpolator.constant(goToGardenSegment1Heading)).until(0.8912, Interpolator.tangent).until(1, Interpolator.linear(goToGardenSegment3Start, goToGardenSegment3End)));
-    }
-
-    public Path garden() {
-        return Paths.curve(goToGarden, gardenControl1, garden).heading(Interpolator.piecewise().until(0.1602, Interpolator.facingPoint(gardenSegment1Target)).until(1, Interpolator.constant(gardenSegment2Heading)));
-    }
-
-    public Path shoot4() {
-        return Paths.line(garden, shoot4).reverseTangent();
-    }
 }

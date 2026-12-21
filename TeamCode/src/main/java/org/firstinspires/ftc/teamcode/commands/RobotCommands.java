@@ -24,9 +24,9 @@ public class RobotCommands {
 
     private final Robot robot;
 
-    private boolean shooting = false;   // true from shoot() until stopShoot()
+    private boolean shooting = false;   // true from prepShoot()/shoot() until stopShoot()
     private boolean feeding = false;    // true once the transfer has started feeding balls
-    private long shootStartNs = 0;
+    private long shootStartNs = 0;      // start of the current wait-for-ready (for the timeout)
     private long faceStartNs = 0;
 
     public RobotCommands(Robot robot) {
@@ -40,18 +40,32 @@ public class RobotCommands {
     // ---------------- Shoot ----------------
 
     /**
-     * Open stopper, aim, spin up. Then wait until aimed and the flywheel is at speed
-     * (or the timeout passes), then start the transfer.
+     * Open the stopper, start aiming and spin up the flywheel. Does not wait.
+     * Run it in parallel with driving so the flywheel is ready when you arrive.
      */
-    public Command shoot() {
+    public Command prepShoot() {
+        return instant(this::beginShooting);
+    }
+
+    /**
+     * Wait until aimed and the flywheel is at speed (or the timeout passes), then start feeding.
+     * Use after prepShoot().
+     */
+    public Command fire() {
         return sequential(
-                instant(this::beginShooting),
+                instant(() -> shootStartNs = System.nanoTime()),   // timeout counts from now
                 waitUntil(this::readyToFeed),
                 waitMs(FEED_DELAY_MS),
                 instant(this::startFeeding)
         );
     }
 
+    /** Full shoot sequence: prep, then fire. */
+    public Command shoot() {
+        return sequential(prepShoot(), fire());
+    }
+
+    /** Stop everything: feeding, aiming, flywheel, and close the stopper. */
     public Command stopShoot() {
         return instant(() -> {
             shooting = false;
@@ -60,6 +74,17 @@ public class RobotCommands {
             robot.setTransfer(0);
             robot.setShooter(false);
             if (robot.isStopperOpen()) robot.toggleStopper();
+        });
+    }
+
+    /**
+     * Stop feeding but keep the flywheel spinning and the stopper open.
+     * For back-to-back volleys in autos. Finish the routine with stopShoot().
+     */
+    public Command endVolley() {
+        return instant(() -> {
+            feeding = false;
+            robot.setTransfer(0);
         });
     }
 
