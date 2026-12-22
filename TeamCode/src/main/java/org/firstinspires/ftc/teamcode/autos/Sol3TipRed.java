@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.autos;
-
-import static com.pedropathing.api.Paths.*;
+import org.firstinspires.ftc.teamcode.subsystems.vision.HiveDetector;
 import com.pedropathing.api.Paths;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import com.pedropathing.api.PoseFactory;
@@ -17,17 +16,20 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.pedropathing.paths.interpolator.Interpolator;
-
-import org.firstinspires.ftc.teamcode.config.PoseStorage;
+import static com.pedropathing.ivy.commands.Commands.lazy;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.config.PoseStorage;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.intake.intakeServos;
 
-@Autonomous(name = "Sol3Tip", group = "Autonomous")
-public class Sol3Tip extends LinearOpMode {
+@Autonomous(name = "Sol4TipRed", group = "Autonomous")
+public class Sol3TipRed extends LinearOpMode {
 
     private Follower follower;
     private Robot robot;
+    private autoHelper h;
+    private HiveDetector hive;
+    private static final double LOOK_SECONDS = 1.5;
     private intakeServos intakeServos;
     private static final long FEED_MS = 1250;
 
@@ -53,6 +55,8 @@ public class Sol3Tip extends LinearOpMode {
     private final Pose allianceSegment2End = poseFactory.of(8.1131, 85.3187, 270);
     private final Pose allianceSegment3Heading = poseFactory.of(8.1131, 85.3187, 270);
     private final Pose allianceintake = poseFactory.of(6.7173, 78.1652, 270);
+    private final Pose check = poseFactory.of(27.3842, 109.4678, -123.434);
+    private final Pose checkSegment1Heading = poseFactory.of(27.3842, 109.4678, 270);
     private final Pose shoot3 = poseFactory.of(31.6674, 7.5025, -180);
     private final Pose shoot3Control1 = poseFactory.of(39.8161, 123.8851, 0);
     private final Pose shoot3Segment1Heading = poseFactory.of(31.6674, 7.5025, -90);
@@ -69,6 +73,39 @@ public class Sol3Tip extends LinearOpMode {
     private final Pose pushparkSegment2Start = poseFactory.of(7.7642, 91.4254, 99.5965);
     private final Pose pushparkSegment2End = poseFactory.of(7.7642, 91.4254, 90);
 
+    private final Pose startOfFailed = poseFactory.of(27.2115, 109.545, 90);
+    private final Pose shoot1failed = poseFactory.of(35.9353, 122.7145, 90);
+    private final Pose angleFlower2failed = poseFactory.of(29.5737, 47.1085, 180);
+    private final Pose angleFlower2failedSegment1Heading = poseFactory.of(29.5737, 47.1085, 90);
+    private final Pose angleFlower2failedSegment2Start = poseFactory.of(29.5737, 47.1085, 90);
+    private final Pose angleFlower2failedSegment2End = poseFactory.of(29.5737, 47.1085, 180);
+    private final Pose flower2failed = poseFactory.of(18.0583, 46.934, -179.1319);
+    private final Pose shoot2failed = poseFactory.of(31.3184, 15.3539, 90);
+    private final Pose shoot2failedSegment1Heading = poseFactory.of(31.3184, 15.3539, 180);
+    private final Pose shoot2failedSegment2Start = poseFactory.of(31.3184, 15.3539, 180);
+    private final Pose shoot2failedSegment2End = poseFactory.of(31.3184, 15.3539, 90);
+    private final Pose parkfailed = poseFactory.of(9.6834, 90.7275, 95.1658);
+    private final Pose parkfailedControl1 = poseFactory.of(13.7709, 45.5148, 0);
+
+    public Path shoot1failed() {
+        return Paths.line(startOfFailed, shoot1failed).constant(shoot1failed);
+    }
+
+    public Path angleFlower2failed() {
+        return Paths.line(shoot1failed, angleFlower2failed).heading(Interpolator.piecewise().until(0.2469, Interpolator.constant(angleFlower2failedSegment1Heading)).until(1, Interpolator.linear(angleFlower2failedSegment2Start, angleFlower2failedSegment2End)));
+    }
+
+    public Path flower2failed() {
+        return Paths.line(angleFlower2failed, flower2failed).tangent();
+    }
+
+    public Path shoot2failed() {
+        return Paths.line(flower2failed, shoot2failed).heading(Interpolator.piecewise().until(0.2654, Interpolator.constant(shoot2failedSegment1Heading)).until(1, Interpolator.linear(shoot2failedSegment2Start, shoot2failedSegment2End)));
+    }
+
+    public Path parkfailed() {
+        return Paths.curve(shoot2failed, parkfailedControl1, parkfailed).tangent();
+    }
     public Path garden() {
         return Paths.line(start, garden).linear(start, garden);
     }
@@ -89,8 +126,12 @@ public class Sol3Tip extends LinearOpMode {
         return Paths.line(alliance, allianceintake).constant(allianceintake);
     }
 
+    public Path check() {
+        return Paths.line(allianceintake, check).heading(Interpolator.piecewise().until(0.224, Interpolator.constant(checkSegment1Heading)).until(1, Interpolator.tangent.reverse()));
+    }
+
     public Path shoot3() {
-        return Paths.curve(allianceintake, shoot3Control1, shoot3).heading(Interpolator.piecewise().until(0.3214, Interpolator.constant(shoot3Segment1Heading)).until(1, Interpolator.linear(shoot3Segment2Start, shoot3Segment2End)));
+        return Paths.curve(check, shoot3Control1, shoot3).heading(Interpolator.piecewise().until(0.3214, Interpolator.constant(shoot3Segment1Heading)).until(1, Interpolator.linear(shoot3Segment2Start, shoot3Segment2End)));
     }
 
     public Path angleflower2() {
@@ -109,79 +150,63 @@ public class Sol3Tip extends LinearOpMode {
         return Paths.curve(shoot4, pushparkControl1, pushpark).heading(Interpolator.piecewise().until(0.8019, Interpolator.tangent).until(1, Interpolator.linear(pushparkSegment2Start, pushparkSegment2End)));
     }
 
-    private Command shootVolley(double trim) {
+    public Command confirmed(){
         return sequential(
-                instant(() -> robot.shooter.setTrim(trim)),
-                robot.commands.shoot(),
-                waitMs(FEED_MS),
-                robot.commands.stopShoot()
+        follow(follower, shoot3()),
+                h.shootVolley(),
+                parallel(follow(follower, angleflower2()),h.intake(), instant(() -> robot.toggleFlowerArm())),
+                follow(follower, flower2()),
+                waitMs(750),
+                follow(follower, shoot4()),
+                h.stopIntake(),
+                h.shootVolley(),
+                instant(() -> robot.toggleFlowerArm()),
+                h.slowFollow(follower, pushpark(),0.4)
         );
     }
-    private Command shootVolley() {
+    public Command failed(){
         return sequential(
-                instant(() -> robot.shooter.setTrim(0)),
-                robot.commands.shoot(),
-                waitMs(FEED_MS),
-                robot.commands.stopShoot()
+                follow(follower, shoot1failed()),
+                h.shootVolley(),
+                follow(follower, angleFlower2failed()),
+                instant(() -> robot.toggleFlowerArm()),
+                h.intake(),
+                follow(follower, flower2failed()),
+                waitMs(500),
+                follow(follower, shoot2failed()),
+                instant(() -> robot.toggleFlowerArm()),
+                h.stopIntake(),
+                h.shootVolley(),
+                h.slowFollow(follower, parkfailed())
         );
     }
 
-    private Command intake() {
-        return sequential(
-                robot.commands.intake()
 
-        );
-    }
 
-    private Command stopIntake() {
-        return sequential(
-                robot.commands.stopIntake()
-        );
-    }
-//    public static Command setMaxPower(Follower f, double power) {
-//        return instant(() -> f.setMaxPower(power));
-//    }
-//
-//    /** Follow a path at reduced speed, then go back to full speed. */
-//    public static Command slowFollow(Follower f, Path path, double maxPower) {
-//        return sequential(
-//                setMaxPower(f, maxPower),
-//                follow(f, path),
-//                setMaxPower(f, 1.0)
-//        );
-//    }
-//
-//    /** Same, with the default of 40% power. */
-//    public static Command slowFollow(Follower f, Path path) {
-//        return slowFollow(f, path, 0.4);
-//    }
-
-    // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                shootVolley(),
-                intake(),
+                h.shootVolley(),
+                h.intake(),
                 follow(follower, garden()),
-                stopIntake(),
+                waitMs(500),
+                h.stopIntake(),
                 follow(follower, shoot2()),
-                shootVolley(),
+                h.shootVolley(),
                 instant(() -> robot.toggleFlowerArm()),
-                intake(),
+                h.intake(),
                 follow(follower, flower1()),
-                shootVolley(),
-                stopIntake(),
-                parallel(follow(follower, alliance()),intake(), instant(() -> robot.toggleFlowerArm())),
+                waitMs(1000),
+                h.shootVolley(),
+                h.stopIntake(),
+                parallel(follow(follower, alliance()),h.intake(), instant(() -> robot.toggleFlowerArm())),
                 follow(follower, allianceintake()),
-                stopIntake(),
-                follow(follower, shoot3()),
-                shootVolley(),
-                parallel(follow(follower, angleflower2()),intake(), instant(() -> robot.toggleFlowerArm())),
-                follow(follower, flower2()),
-                follow(follower, shoot4()),
-                stopIntake(),
-                shootVolley(),
-                instant(() -> robot.toggleFlowerArm()),
-                follow(follower, pushpark())
+                waitMs(500),
+                h.stopIntake(),
+                follow(follower, check()),
+                waitMs(200),
+                hive.lookFar(LOOK_SECONDS),                                   // stand still and look
+                lazy(() -> hive.found() ? failed() : confirmed())             // sees the red far tag -> failed, otherwise confirmed
+//
         );
     }
 
@@ -189,8 +214,13 @@ public class Sol3Tip extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
 
-        robot = new Robot(hardwareMap, start);   // creates the follower, shooter, commands, etc.
+        robot = new Robot(hardwareMap, start);
         follower = robot.follower;
+        h = new autoHelper(robot, FEED_MS);
+        hive = new HiveDetector(hardwareMap, HiveDetector.Side.RED);
+        PoseStorage.clear();
+
+
 
         boolean started = false;
 
@@ -198,7 +228,7 @@ public class Sol3Tip extends LinearOpMode {
             waitForStart();
             if (isStopRequested()) return;
 
-            schedule(autoRoutine());   // after robot exists, since it builds robot.commands
+            schedule(autoRoutine());
             started = true;
 
             while (opModeIsActive()) {

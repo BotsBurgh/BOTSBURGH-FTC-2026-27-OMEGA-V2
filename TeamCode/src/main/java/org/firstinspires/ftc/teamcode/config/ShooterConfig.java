@@ -8,7 +8,12 @@ public class ShooterConfig {
     public static boolean idleSameAsShoot = false;   // true = flywheel idles at the current shot speed
     public static double MIN_VELOCITY = 500;
     public static double MAX_VELOCITY = 1300;
-    public static double kP = 0, kI = 0.0, kD = 0.001, kF = 13.8;
+    public static double kP = 0;
+    public static double kS = 0.05;               // power needed just to start turning
+    public static double kV = 0;             // power per tick/s of target (see tuning below)
+    public static double spinUpThreshold = 80;    // ticks/s below target to go full power
+    public static double overspeedTolerance = 40; // ticks/s above target before coasting
+    public static double filterAlpha = 0.5;       // 1 = no smoothing, lower = smoother
     public static double velocityTolerance = 5;
     public static double manualHood = 0.3;
     public static double stableMs = 100;

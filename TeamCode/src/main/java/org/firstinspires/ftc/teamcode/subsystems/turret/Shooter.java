@@ -29,13 +29,12 @@ public class Shooter {
         DcMotorEx right = hw.get(DcMotorEx.class, "shooterR");
         motors = new DcMotorEx[]{lead, right};
         // If the two motors face opposite ways, reverse one: right.setDirection(DcMotor.Direction.REVERSE);
-
+        right.setDirection(DcMotor.Direction.REVERSE);
         for (DcMotorEx m : motors) {
-            m.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            m.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         }
         battery = hw.voltageSensor.iterator().next();
-        applyPidf();
     }
 
     // ---------------- Commands ----------------
@@ -56,16 +55,14 @@ public class Shooter {
     // ---------------- Loop ----------------
 
     public void update() {
-        applyPidf();
+        updateVoltage();
 
         double shoot = requested + trim + velocityOffset;
         double t = enabled ? shoot : ShooterConfig.idleVelocityFor(shoot);
         if (t > 0) t = Math.max(ShooterConfig.MIN_VELOCITY, Math.min(ShooterConfig.MAX_VELOCITY, t));
+        target = t;
 
-        if (Math.abs(t - target) > 2) {      // only send when the target actually changed
-            target = t;
-            for (DcMotorEx m : motors) m.setVelocity(t);
-        }
+        setPower(controller.calculate(lead.getVelocity(), target, voltage));
 
         boolean inBand = enabled && target > 0 && isUpToSpeed();
         if (!inBand) inBandSinceNs = 0;
@@ -83,26 +80,21 @@ public class Shooter {
     }
 
     /** writes pidf to the motors, only pushes if something changed **/
-    private void applyPidf() {
+    private final FlywheelController controller = new FlywheelController();
+    private double lastPower = -1;
+
+    private void updateVoltage() {
         long now = System.nanoTime();
-        if (now - lastVoltageNs > 250_000_000L) {      // read the battery 4x/sec, not every loop
+        if (now - lastVoltageNs > 250_000_000L) {
             lastVoltageNs = now;
             voltage = battery.getVoltage();
         }
+    }
 
-        double kf = ShooterConfig.kF;
-        if (ShooterConfig.voltageComp) {
-            kf *= ShooterConfig.nominalVoltage / Math.max(voltage, 9.0);
-        }
-
-        boolean changed = ShooterConfig.kP != appliedP || ShooterConfig.kI != appliedI
-                || ShooterConfig.kD != appliedD || Math.abs(kf - appliedF) > 0.05;
-        if (!changed) return;
-
-        appliedP = ShooterConfig.kP; appliedI = ShooterConfig.kI;
-        appliedD = ShooterConfig.kD; appliedF = kf;
-        PIDFCoefficients pidf = new PIDFCoefficients(appliedP, appliedI, appliedD, appliedF);
-        for (DcMotorEx m : motors) m.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
+    private void setPower(double p) {
+        if (Math.abs(p - lastPower) < 0.005) return;      // only write when it changed
+        for (DcMotorEx m : motors) m.setPower(p);
+        lastPower = p;
     }
 
     // ---------------- Status ----------------
