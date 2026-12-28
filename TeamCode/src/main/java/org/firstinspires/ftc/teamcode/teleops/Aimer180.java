@@ -234,7 +234,7 @@ public class Aimer180 extends OpMode {
             }
 
             case DONE:
-                // Tuning complete; hold servos off.
+                // Tuning complete; hold servos off..
                 power = 0;
                 break;
         }
