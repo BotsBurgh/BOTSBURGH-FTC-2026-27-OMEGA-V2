@@ -22,13 +22,13 @@ import org.firstinspires.ftc.teamcode.subsystems.turret.Turret;
 
 import java.util.List;
 
-/** Owns all the hardware. OpModes and commands talk to the robot through this class. */
+//owns everything in the robot
 public class Robot {
 
     public static final double DRIVER_FORWARD_RAD = 0;
     private static final double REINIT_FLASH_S = 1.0;
 
-    // ---------------- Subsystems ----------------
+    // subsystems
     public final Follower follower;
     public final Intake intake;
     public final Transfer transfer;
@@ -43,7 +43,7 @@ public class Robot {
     private final List<LynxModule> hubs;
     private final Pose startPose;
     private boolean runAll = false;
-    // ---------------- State ----------------
+    // states
     private ShotSolution sol;
     private long turretAimedSinceNs = 0;
     private double headingOffset = 0;
@@ -57,7 +57,7 @@ public class Robot {
     public Robot(HardwareMap hardwareMap, Pose startPose) {
         this.startPose = startPose;
 
-        // Bulk caching: all hub reads happen once per loop instead of once per call
+        // manual bulk cachingl
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
@@ -72,20 +72,18 @@ public class Robot {
         transfer = new Transfer(hardwareMap);
         shooter = new Shooter(hardwareMap);
         hood = new Hood(hardwareMap);
-        turret = new Turret(hardwareMap, () -> intake.position());   // needs intake first
+        turret = new Turret(hardwareMap, () -> intake.position());  //make sure the intake is on or atleast named
         servos = new intakeServos(hardwareMap);
 
         sol = calc.solve(follower.pose(), 0, 0);
-        commands = new RobotCommands(this);   // last, because it uses everything above
+        commands = new RobotCommands(this);   // PUT THIS last so everything esle runs first
     }
 
-    // ====================================================
-    // Lifecycle
-    // ====================================================
+   //lifecycle
 
-    /** Call once every loop. */
+    //once every loop
     public void update() {
-        for (LynxModule hub : hubs) hub.clearBulkCache();   // refresh cached reads
+        for (LynxModule hub : hubs) hub.clearBulkCache();   //refresh
 
         follower.update();
         updateTargets();
@@ -102,11 +100,9 @@ public class Robot {
         servos.updateLight(false, false, false);
     }
 
-    // ====================================================
-    // Per-loop updates
-    // ====================================================
+   //perloop updates
 
-    /** Solve the shot once, then give each subsystem its number. */
+    //solves teh shots
     private void updateTargets() {
         double vx = follower.velocity().vx;
         double vy = follower.velocity().vy;
@@ -114,7 +110,7 @@ public class Robot {
 
         sol = calc.solve(follower.pose(), vx, vy);
 
-        // "Active" = we want aiming, shooter and hood to be doing something right now
+        //active if we want these things to be doing something
         boolean active = aim.isAiming() || shooter.isEnabled()
                 || ShooterConfig.idleSameAsShoot || alwaysTrack;
         shooter.setTarget(runAll ? ShooterConfig.MAX_VELOCITY : sol.flywheel);
@@ -132,7 +128,7 @@ public class Robot {
         else updateChassisAim(active, omegaRad);
     }
 
-    /** Turret motor does the aiming. */
+   //does aiming
     private void updateTurretAim(boolean active, double omegaRad) {
         turret.update(Math.toDegrees(sol.aimErrorRad), Math.toDegrees(omegaRad), active);
 
@@ -141,7 +137,7 @@ public class Robot {
         else if (turretAimedSinceNs == 0) turretAimedSinceNs = System.nanoTime();
     }
 
-    /** Turret is parked and the whole robot turns to aim. */
+    //lets pray we dont use this
     private void updateChassisAim(boolean active, double omegaRad) {
         turret.update(0, 0, false);
         turretAimedSinceNs = 0;
@@ -155,14 +151,12 @@ public class Robot {
         servos.updateLight(commands.isShooting(), commands.isFeeding(), reinitFlash);
     }
 
-    // ====================================================
-    // Pose
-    // ====================================================
+   //ppose
 
     public Pose getPose() { return follower.pose(); }
     public ShotSolution solution() { return sol; }   // for telemetry
 
-    /** Set a new pose (clears drift) and flash the light. */
+   //reflash light
     public void resetPose(Pose pose) {
         setAiming(false);
         follower.setPose(pose);
@@ -170,7 +164,7 @@ public class Robot {
         reinitUntilNs = System.nanoTime() + (long) (REINIT_FLASH_S * 1e9);
     }
 
-    /** Sets the start pose, retrying for up to 0.5 s. Returns false if it never took. Init only. */
+    //ON:Y at start of tele
     public boolean reapplyStartPose() {
         long end = System.nanoTime() + 500_000_000L;
         do {
@@ -183,20 +177,17 @@ public class Robot {
         return false;
     }
 
-    // ====================================================
-    // Drive
-    // ====================================================
-
-    /** Make "forward" for the driver be the robot's current heading. */
+   //drive
+    //makes forward the drivers heading
     public void zeroHeading() { headingOffset = follower.pose().heading() - DRIVER_FORWARD_RAD; }
 
-    /** Make "forward" for the driver be the field's forward. */
+  //foreward the drivers foreward
     public void useFieldHeading() { headingOffset = DRIVER_FORWARD_RAD; }
 
     public double getFieldHeading() { return follower.pose().heading() - headingOffset; }
 
     public void driveFieldCentric(double forward, double lateral, double turn, boolean holdOnRelease) {
-        // When the chassis does the aiming, it controls turning. A hard stick push cancels it.
+       //cancel if ovveride
         if (!TurretConfig.turretMotorEnabled) {
             if (aim.isAiming() && Math.abs(turn) > TurretConfig.aimCancelInput) aim.setAiming(false);
             if (aim.isAiming()) turn = aim.turnPower();
@@ -208,9 +199,7 @@ public class Robot {
         else follower.manual(powers);
     }
 
-    // ====================================================
-    // Aim
-    // ====================================================
+  //aim
 
     public void setAiming(boolean on) {
         aim.setAiming(on);
@@ -236,9 +225,7 @@ public class Robot {
     public void setDistanceOverride(double d) { calc.setDistanceOverride(d); }
     public void clearDistanceOverride() { calc.clearDistanceOverride(); }
 
-    // ====================================================
-    // Shooter
-    // ====================================================
+   //bang bang bang boii
 
     public void toggleShooter() { setShooter(!shooter.isEnabled()); }
     public boolean isShooterActive() { return shooter.isEnabled(); }
@@ -249,9 +236,7 @@ public class Robot {
         turretAimedSinceNs = 0;
     }
 
-    // ====================================================
-    // Intake and transfer   (dir: 1 = forward, -1 = reverse, 0 = stop)
-    // ====================================================
+ //run intake and tarnsfer
 
     public void setIntake(int dir) {
         if (dir > 0) intake.forward();
@@ -259,20 +244,19 @@ public class Robot {
         else intake.stop();
     }
 
-    /** Both transfer motors together. */
+   //move transfers
     public void setTransfer(int dir) {
         if (dir > 0) transfer.forward();
         else if (dir < 0) transfer.reverse();
         else transfer.stop();
     }
-
-    /** Transfer motor 0 only (runs with the intake). */
+//ife we decide to use two transfers
     public void setTransfer0(int dir) {
         if (dir > 0) transfer.transfer0forward();
         else if (dir < 0) transfer.transfer0reverse();
         else transfer.stop0();
     }
-    /** Test mode: runs every mechanism at full speed while on. */
+    //ahem, dont look at this
     public void explode(boolean on) {
         runAll = on;
         setIntake(on ? 1 : 0);
@@ -286,9 +270,7 @@ public class Robot {
     }
 
 
-    // ====================================================
-    // Servos
-    // ====================================================
+   //SERVGOS
 
     public void toggleStopper() { servos.toggleStopper(); }
     public void toggleFlowerArm() { servos.toggleFlowerArm(); }

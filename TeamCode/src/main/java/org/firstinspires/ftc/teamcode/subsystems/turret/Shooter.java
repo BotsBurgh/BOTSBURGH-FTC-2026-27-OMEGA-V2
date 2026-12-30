@@ -12,7 +12,6 @@ public class Shooter {
     private final DcMotorEx[] motors;      // both flywheel motors, always commanded together
     private final DcMotorEx lead;          // velocity is read from this one
     private final VoltageSensor battery;
-
     private boolean enabled = false;
     private double requested = 0;          // what the calculator asked for
     private double trim = 0;               // per-shot offset (autos use this)
@@ -28,7 +27,7 @@ public class Shooter {
         lead = hw.get(DcMotorEx.class, "shooterL");
         DcMotorEx right = hw.get(DcMotorEx.class, "shooterR");
         motors = new DcMotorEx[]{lead, right};
-        // If the two motors face opposite ways, reverse one: right.setDirection(DcMotor.Direction.REVERSE);
+
         right.setDirection(DcMotor.Direction.REVERSE);
         for (DcMotorEx m : motors) {
             m.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -37,12 +36,12 @@ public class Shooter {
         battery = hw.voltageSensor.iterator().next();
     }
 
-    // ---------------- Commands ----------------
+    // le commands
 
     public void setTarget(double ticksPerSec) { requested = ticksPerSec; }
 
     public void setEnabled(boolean on) {
-        if (on && !enabled) { target = 0; inBandSinceNs = 0; }   // not "at speed" until update() applies it
+        if (on && !enabled) { target = 0; inBandSinceNs = 0; }   //not AT speed until it is commaneded to do so
         enabled = on;
     }
     public boolean isEnabled() { return enabled; }
@@ -52,7 +51,7 @@ public class Shooter {
     public void resetTrim() { trim = 0; }
     public double getTrim() { return trim; }
 
-    // ---------------- Loop ----------------
+    // main Loop
 
     public void update() {
         updateVoltage();
@@ -97,7 +96,7 @@ public class Shooter {
         lastPower = p;
     }
 
-    // ---------------- Status ----------------
+    // getters y setters
 
     public double getShooterVel() { return lead.getVelocity(); }
     public double getTargetVel() { return target; }

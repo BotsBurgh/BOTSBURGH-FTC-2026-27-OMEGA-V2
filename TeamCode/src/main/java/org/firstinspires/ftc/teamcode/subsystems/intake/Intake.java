@@ -11,8 +11,7 @@ public class Intake {
 
         intake = hardwareMap.get(DcMotor.class, "intake");
 
-        // Never let the SDK run closed-loop on this port: the encoder input is a
-        // Through Bore Encoder on the turret, not the intake motor.
+
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 

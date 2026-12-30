@@ -5,10 +5,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-@TeleOp(name = "MechTest", group = "Test")
+@TeleOp(name = "ifurunthis, robot will die", group = "Test")
 public class MechTest extends LinearOpMode {
 
-    // Hardware config names. Change these to match your robot configuration.
     private static final String INTAKE_NAME    = "intake";
     private static final String TRANSFER0_NAME = "transfer";
     private static final String TRANSFER1_NAME = "transfer1";
