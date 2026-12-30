@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.config.TeleopConfig;
 import org.firstinspires.ftc.teamcode.config.TurretConfig;
 import org.firstinspires.ftc.teamcode.subsystems.Robot;
 
-@TeleOp(name = "TeleMAIN", group = "comp")
+@TeleOp(name = "TeleMAIN", group = "test")
 public class TeleopMain extends OpMode {
 
     public static final Pose RESET_POSE_A = new Pose(12, 130, Math.toRadians(180));
@@ -45,7 +45,7 @@ public class TeleopMain extends OpMode {
 
 
     private final TelemetryManager panels = PanelsTelemetry.INSTANCE.getTelemetry();
-    private static final boolean GRAPH_SHOOTER = true;   // turn off for matches
+    private static final boolean GRAPH_SHOOTER = true;   // WE HAVE TO TUNR THIS OFF
 
     private boolean alwaysTrack = true;
 
@@ -233,15 +233,11 @@ public class TeleopMain extends OpMode {
         lastTelemetryNs = now;
 
         Pose p = robot.getPose();
-        telemetry.addData("Zone", TurretConfig.zoneName(p));
-        telemetry.addData("Distance / eff (in)", "%.1f / %.1f",
-                robot.solution().distance, robot.solution().effDistance);
-        telemetry.addData("Hood", "%.2f", robot.hood.get());
-        telemetry.addData("Turret angle / desired", "%.1f / %.1f",
-                robot.turret.getAngleDeg(), robot.turret.getDesiredDeg());
+        telemetry.addData("Distance in inchesss", "%.1f / %.1f", robot.solution().distance, robot.solution().effDistance);
+        telemetry.addData("hoodih", "%.2f", robot.hood.get());
+        telemetry.addData("Turret angle / desired", "%.1f / %.1f", robot.turret.getAngleDeg(), robot.turret.getDesiredDeg());
         telemetry.addData("Turret at limit", robot.turret.atLimit());
-        telemetry.addData("Aimed", robot.isAimed());
-        telemetry.addData("Aim trim (deg)", "%.1f", robot.getAimTrimDeg());
+        telemetry.addData("doIthinkITisAIMED???", robot.isAimed());
         telemetry.addData("Shooter target / actual", "%.0f / %.0f",
                 robot.shooter.getTargetVel(), robot.shooter.getShooterVel());
         addPose("Pose", p);

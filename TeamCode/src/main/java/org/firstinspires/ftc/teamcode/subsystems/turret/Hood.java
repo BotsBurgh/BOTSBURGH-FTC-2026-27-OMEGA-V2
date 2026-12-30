@@ -7,8 +7,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 @Configurable
 public class Hood {
     public static String servoName = "hood";
-    public static double defaultPos = 0.3;
-    public static double minPos = 0.0, maxPos = 1.0;
+    public static double defaultPos = 0.1;
+    public static double minPos = 0.0, maxPos = 0.45;
 
     private static double savedPos = Double.NaN;   // survives auto -> teleop
 
@@ -24,10 +24,12 @@ public class Hood {
     private double lastPos = Double.NaN;
     private long changedAtNs = 0;
 
-    public void set(double pos) {
-        if (Double.isNaN(lastPos) || Math.abs(pos - lastPos) > 0.003) {
-            servo.setPosition(pos);
-            lastPos = pos;
+    public void set(double p) {
+        p = Math.max(minPos, Math.min(maxPos, p));
+        pos = p;
+        if (Double.isNaN(lastPos) || Math.abs(p - lastPos) > 0.003) {
+            servo.setPosition(p);
+            lastPos = p;
             changedAtNs = System.nanoTime();
         }
     }

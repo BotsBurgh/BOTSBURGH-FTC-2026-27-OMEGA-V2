@@ -18,7 +18,7 @@ import java.util.List;
  *   B = abort anything running (motors stop)
  * REMOVE ALL BALLS before running. Use a fresh battery.
  */
-@TeleOp(name = "bro,DONTRunThisbro", group = "Test")
+@TeleOp(name = "robot.boomBOOM", group = "PLEASE DONT RUN THIS")
 public class jh extends LinearOpMode {
 
     // ---------------- Settings: check these ----------------
