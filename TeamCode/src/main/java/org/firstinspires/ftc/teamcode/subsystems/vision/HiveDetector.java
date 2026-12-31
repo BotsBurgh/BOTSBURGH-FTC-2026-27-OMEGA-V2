@@ -95,7 +95,6 @@ public class HiveDetector {
 
     public void stop() { /* the HuskyLens has nothing to shut down */ }
 
-    // ---------------- Reading ----------------
 
     private HuskyLens.Block[] blocks() {
         long now = System.nanoTime();
