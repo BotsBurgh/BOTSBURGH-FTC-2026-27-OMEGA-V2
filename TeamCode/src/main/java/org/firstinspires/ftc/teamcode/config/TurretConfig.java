@@ -58,4 +58,19 @@ public class TurretConfig {
     }
 
     public static String zoneName(Pose p) { return p.x() <= splitX ? "A (low x)" : "B (high x)"; }
+
+
+    public static double pivotBackIn = 0;    // inches BEHIND the pose point (positive = behind)
+    public static double pivotLeftIn = 0;    // inches to the LEFT of the pose point (usually 0)
+
+    /** Field position {x, y} of the turret's rotation axis. Pedro heading 0 = +x. */
+    public static double[] pivot(Pose p) {
+        double h = p.heading();
+        double fx = Math.cos(h), fy = Math.sin(h);      // robot forward
+        double lx = -Math.sin(h), ly = Math.cos(h);     // robot left
+        return new double[]{
+                p.x() - pivotBackIn * fx + pivotLeftIn * lx,
+                p.y() - pivotBackIn * fy + pivotLeftIn * ly
+        };
+    }
 }

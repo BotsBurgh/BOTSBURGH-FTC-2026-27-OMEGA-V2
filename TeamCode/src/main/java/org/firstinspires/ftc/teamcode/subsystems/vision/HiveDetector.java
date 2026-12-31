@@ -17,11 +17,11 @@ public class HiveDetector {
 
     public static String deviceName = "huskylens";
 
-    // TODO: fill in real AprilTag IDs
-    private static final int[] BLUE_CLOSE = {1, 2};
-    private static final int[] BLUE_FAR   = {3, 4};
-    private static final int[] RED_CLOSE  = {5, 6};
-    private static final int[] RED_FAR    = {7, 8};
+    // fill in actual ids
+    private static final int[] BLUE_CLOSE = {30, 31, 32, 33};
+    private static final int[] BLUE_FAR   = {42, 43, 44, 45};
+    private static final int[] RED_CLOSE  = {38, 39, 40, 41};
+    private static final int[] RED_FAR    = {34,35,36,37};
 
     private static final long MIN_READ_NS = 40_000_000L;   // each read is an I2C transaction, so cap at ~25 Hz
 

@@ -216,6 +216,7 @@ public class Sol3TipBlue extends LinearOpMode {
         Scheduler.reset();
 
         robot = new Robot(hardwareMap, start);
+        robot.turret.rezero();    // turret is centered by hand at the start of auto
         follower = robot.follower;
         h = new autoHelper(robot, FEED_MS);
         hive = new HiveDetector(hardwareMap, HiveDetector.Side.BLUE);
