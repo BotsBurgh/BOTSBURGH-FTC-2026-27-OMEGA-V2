@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import org.firstinspires.ftc.teamcode.config.TurretConfig;
 
-/** Turns the whole robot toward an aim error that someone else computed. */
+//turns whole robot
 public class AimController {
 
     private boolean aiming = false;
@@ -35,7 +35,7 @@ public class AimController {
                 && System.nanoTime() - onTargetSinceNs > TurretConfig.aimSettleMs * 1e6;
     }
 
-    /** PD turn power, plus a minimum power to overcome friction. */
+    //pd power
     public double turnPower() {
         long now = System.nanoTime();
         double dt = lastTurnNs == 0 ? 0 : (now - lastTurnNs) / 1e9;

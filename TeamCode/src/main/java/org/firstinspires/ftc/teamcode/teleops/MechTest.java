@@ -5,28 +5,23 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-@TeleOp(name = "MechTest", group = "Test")
+@TeleOp(name = "intakeTRANFERTELE", group = "Test")
 public class MechTest extends LinearOpMode {
 
-    // Hardware config names. Change these to match your robot configuration.
     private static final String INTAKE_NAME    = "intake";
     private static final String TRANSFER0_NAME = "transfer";
-    private static final String TRANSFER1_NAME = "transfer1";
-    private static final String SHOOTER_NAME   = "shooter";
     private static double power = 0;
 
     @Override
     public void runOpMode() {
         DcMotor intake    = hardwareMap.get(DcMotor.class, INTAKE_NAME);
         DcMotor transfer0 = hardwareMap.get(DcMotor.class, TRANSFER0_NAME);
-        DcMotor shooter   = hardwareMap.get(DcMotor.class, SHOOTER_NAME);
 
         // Directions. transfer1 runs opposite transfer0 on your robot.
         intake.setDirection(DcMotorSimple.Direction.FORWARD);
         transfer0.setDirection(DcMotorSimple.Direction.FORWARD);
-        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        for (DcMotor m : new DcMotor[]{intake, transfer0, shooter}) {
+        for (DcMotor m : new DcMotor[]{intake, transfer0}) {
             m.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         }
@@ -50,7 +45,6 @@ public class MechTest extends LinearOpMode {
 
             intake.setPower(intakeOn ? 1.0 : 0.0);
             transfer0.setPower(transferOn ? 1.0 : 0.0);
-            shooter.setPower(shooterOn ? 1.0 : 0.0);
 
             telemetry.addData("Intake (A)", intakeOn ? "ON" : "off");
             telemetry.addData("Transfer (B)", transferOn ? "ON" : "off");
@@ -60,6 +54,5 @@ public class MechTest extends LinearOpMode {
 
         intake.setPower(0);
         transfer0.setPower(0);
-        shooter.setPower(0);
     }
 }

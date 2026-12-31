@@ -6,8 +6,7 @@ import com.pedropathing.math.Pose;
 @Configurable
 public class TurretConfig {
 
-    // ---- Two aim zones, split on x ----
-    public static double splitX = 72;                       // x <= splitX -> zone A, else zone B
+    public static double splitX = 72;
     public static double aX = 54.5, aY = 54.5, aTrimDeg = 0, aVel = -0;
     public static double bX = 54.8809, bY = 90.2935, bTrimDeg = 0, bVel = 0;
 
@@ -18,7 +17,7 @@ public class TurretConfig {
     public static double turretZeroOffsetDeg = 0;      // angle the turret is at when zeroed
 
     // ticks -> degrees:  deg = ticks / encoderTicksPerRev * 360 / encoderRevsPerTurretRev
-    public static double encoderTicksPerRev = 8192;    // through bore
+    public static double encoderTicksPerRev = 8192;    // through bore      //encoderRevsPerTurretRev = ((ticksB - ticksA) / 8192.0) / (degreesBetween / 360.0)
     public static double encoderRevsPerTurretRev = 1;   // FILL IN
     public static boolean invertEncoder = false;       // flip if the angle goes the wrong way
     public static boolean invertServos = false;        // flip if it runs away from the target
@@ -27,7 +26,7 @@ public class TurretConfig {
     public static double turretLimitDeg = 170;         // travel limit either side of zero
     public static double kP = 0.02, kD = 0.0008, kS = 0.05;
     public static double deadbandDeg = 0.4;            // no output inside this error
-    public static double maxPower = 0.3;               // raise after the first safe test
+    public static double maxPower = 0;               // r   aise after the first safe test
     public static double turretOmegaFF = 0.003;        // power per deg/s of chassis rotation (tune this)
 
     // ---- Aim checks ----
@@ -59,4 +58,19 @@ public class TurretConfig {
     }
 
     public static String zoneName(Pose p) { return p.x() <= splitX ? "A (low x)" : "B (high x)"; }
+
+
+    public static double pivotBackIn = 0;    // inches BEHIND the pose point (positive = behind)
+    public static double pivotLeftIn = 0;    // inches to the LEFT of the pose point (usually 0)
+
+    /** Field position {x, y} of the turret's rotation axis. Pedro heading 0 = +x. */
+    public static double[] pivot(Pose p) {
+        double h = p.heading();
+        double fx = Math.cos(h), fy = Math.sin(h);      // robot forward
+        double lx = -Math.sin(h), ly = Math.cos(h);     // robot left
+        return new double[]{
+                p.x() - pivotBackIn * fx + pivotLeftIn * lx,
+                p.y() - pivotBackIn * fy + pivotLeftIn * ly
+        };
+    }
 }

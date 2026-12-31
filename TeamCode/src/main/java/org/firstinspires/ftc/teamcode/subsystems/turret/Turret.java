@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.config.TurretConfig;
 
 import java.util.function.DoubleSupplier;
 
-/** Two CR servos + encoder (read through the intake port). Angle in degrees, CCW+. */
+//two cr servos + encoder through bore to turn
 public class Turret {
 
     private static double savedZeroTicks = 0;
@@ -34,11 +34,11 @@ public class Turret {
 
         angleDeg = readAngle();
         lastAngle = angleDeg;
-        targetDeg = angleDeg;        // hold where it is until told to track
+        targetDeg = angleDeg;        // hodl where told to
         desiredDeg = angleDeg;
     }
 
-    /** Ticks to degrees (relative to the zero). */
+    //ticsk to degrees
     public static double ticksToDeg(double t) {
         double deg = t / TurretConfig.encoderTicksPerRev * 360.0 / TurretConfig.encoderRevsPerTurretRev;
         return TurretConfig.invertEncoder ? -deg : deg;
@@ -77,10 +77,10 @@ public class Turret {
                     - TurretConfig.kD * velDps
                     + Math.copySign(TurretConfig.kS, err);
         }
-        // Counter-rotate against the chassis spin so the aim holds while the robot turns
+        //counter the robots rotation
         if (tracking) power -= TurretConfig.turretOmegaFF * omegaDps;
 
-        // Don't push further past the travel limit
+        //dont push past
         double hard = TurretConfig.turretLimitDeg + 5;
         if (angleDeg > hard && power > 0) power = 0;
         if (angleDeg < -hard && power < 0) power = 0;
@@ -97,14 +97,14 @@ public class Turret {
         servo2.setPower(TurretConfig.servo2Inverted ? -p : p);
     }
 
-    /** On the goal (not just the clamped target) and not moving in the field frame. */
+    //on the goal
     public boolean isOnTarget(double tolDeg) {
-        double fieldRate = velDps + chassisOmegaDps;   // ~0 when the turret is cancelling the chassis spin
+        double fieldRate = velDps + chassisOmegaDps;   // arond 0 when everything is cancelled
         return Math.abs(desiredDeg - angleDeg) < tolDeg
                 && Math.abs(fieldRate) < TurretConfig.aimMaxOmegaDeg;
     }
 
-    /** Treat the current position as 0 (turret centered by hand). */
+    //current pos as and pray the driveteam centerd it correct
     public void rezero() {
         zeroTicks = ticks.getAsDouble();
         savedZeroTicks = zeroTicks;
